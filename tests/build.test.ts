@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: tests/build.test.ts
     Description: Unit tests for the build tooling: minifiers, CRC-32 and the zip writer.
