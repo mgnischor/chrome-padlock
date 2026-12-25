@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: tests/store-listing.test.ts
     Description: Checks the Chrome Web Store descriptions against the store's listing rules and the extension's behavior.
