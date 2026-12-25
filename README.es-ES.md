@@ -31,9 +31,7 @@ fuertes íntegramente en tu dispositivo.
   botón _Historial_ muestra las últimas 50 contraseñas generadas, de la más reciente a la más antigua,
   cada una con su fecha y hora y un botón para copiar. Consulta [Historial](#historial) para saber qué
   se registra y dónde se guarda.
-- **Popup amplio** que aprovecha los 640 × 400 px completos que puede tener el popup de una extensión:
-  la contraseña y su fortaleza a la izquierda, todas las opciones a la derecha, sin desplazamiento en
-  la vista del generador.
+- **Ventana emergente de 640 × 400 px** con la contraseña y su fortaleza a la izquierda y las opciones del generador a la derecha.
 - **Localizada en 30 idiomas**, los de más hablantes nativos más el polaco: inglés, chino (simplificado
   y tradicional), español, hindi, bengalí, portugués (Brasil), ruso, japonés, panyabí, maratí, telugu,
   turco, coreano, francés, alemán, vietnamita, tamil, urdu, javanés, italiano, árabe, guyaratí, persa,
@@ -60,15 +58,17 @@ fuertes íntegramente en tu dispositivo.
 
 ## Instalación (desde el código fuente)
 
-Requiere Node.js 20.12 o posterior.
+Requiere Chrome 116 o posterior. Para compilar la extensión, usa Node.js 24 con npm. La integración continua prueba las versiones 22 y 24 de Node.js.
 
 ```bash
-npm install
+npm ci
 npm run build
 ```
 
 Después abre `chrome://extensions`, activa el **Modo de desarrollador**, haz clic en **Cargar
 descomprimida** y selecciona la carpeta `dist/`.
+
+Después de compilar de nuevo, recarga Padlock en `chrome://extensions`. Si un atajo no funciona, revisa la combinación asignada en `chrome://extensions/shortcuts`.
 
 ## Desarrollo
 
@@ -176,18 +176,15 @@ popup.
 
 - **Qué se registra:** la contraseña que se muestra al abrir el popup, tras _Regenerar_ y tras cambiar
   una opción. Mientras se arrastra el control deslizante o se escribe en el campo de exclusión, solo
-  se registra la contraseña final, no cada una de las intermedias. Las contraseñas insertadas desde el
-  menú contextual también se registran. Los duplicados consecutivos se ignoran y solo se conservan las
-  50 más recientes.
+  se registra la contraseña final. El menú contextual y el atajo de teclado solo añaden una entrada si
+  la inserción tiene éxito. El historial omite duplicados consecutivos y conserva las últimas 50 entradas.
 - **Dónde se guarda:** en `chrome.storage.session`, es decir, solo en la memoria del navegador. Nunca
   se escribe en disco y se borra al cerrar Chrome. Las contraseñas se guardan **sin cifrar** mientras
   Chrome está en ejecución, por lo que cualquiera que pueda inspeccionar la extensión con tu sesión
   del navegador abierta podría leerlas.
 - **Eliminación:** _Borrar historial_ elimina todas las entradas, y desactivar la opción borra el
   historial.
-- **Persistencia:** para conservar el historial entre reinicios del navegador, cambia `storageArea` en
-  `src/shared/history.ts` a `chrome.storage.local`. Eso escribe las contraseñas en texto plano en tu
-  perfil, en disco, y por eso no es el comportamiento por defecto.
+- Antes de cerrar Chrome, guarda en un gestor de contraseñas las credenciales que quieras conservar.
 
 ### Privacidad
 
@@ -297,7 +294,7 @@ desconocido en el almacenamiento vuelve al valor predeterminado en lugar de romp
 
 ### Documentación del código
 
-Cada función está documentada con [TSDoc](https://tsdoc.org): un resumen de una línea, seguido de
+Documenta las funciones con [TSDoc](https://tsdoc.org): un resumen de una línea, seguido de
 `@param nombre - descripción`, `@returns` y `@throws` cuando corresponda. Los tipos no se repiten en
 las etiquetas porque TypeScript ya los proporciona.
 
@@ -313,7 +310,7 @@ las etiquetas porque TypeScript ya los proporciona.
 | `popup.html`, `offscreen.html` | `scripts/minify.mjs`: comentarios eliminados y espacios reducidos; los atributos entre comillas y el contenido de `<script>`/`<textarea>` no se tocan |
 | `manifest.json`                | JSON compacto, con la versión tomada de `package.json`                                                                                                |
 | `src/locales/*.json`           | Empaquetados en el JavaScript sin las notas `description` y `example`, que solo sirven a los traductores, en UTF-8 y no en escapes `\u`               |
-| `_locales/*/messages.json`     | Generados: solo los cinco mensajes del manifest, JSON compacto, para los 26 idiomas que Chrome admite                                                 |
+| `_locales/*/messages.json`     | Generados: solo los seis mensajes del manifest, JSON compacto, para los 26 idiomas que Chrome admite                                                 |
 | Iconos                         | Se copian tal cual                                                                                                                                    |
 
 A continuación, `npm run package` verifica la compilación y escribe el archivo para subir a la Web
@@ -330,8 +327,7 @@ empaquetado contiene `fetch`, `XMLHttpRequest`, `WebSocket`, `eval`, `new Functi
   permite scripts empaquetados con la extensión. La verificación del paquete descrita arriba rechaza
   el código de red y `eval`.
 - **Sin acceso a sitios.** El manifest no declara permisos de host, content scripts ni recursos
-  accesibles desde la web. `activeTab` da acceso a una sola pestaña, y solo después de que el usuario
-  haga clic en el elemento del menú contextual.
+  accesibles desde la web. Padlock usa `activeTab` para insertar una contraseña desde el menú contextual o con el atajo.
 - **Gestión estricta de mensajes.** El service worker acepta mensajes de runtime solo de esta
   extensión y valida su forma, el formato del hash y el retardo frente a los valores que ofrece la
   interfaz.
@@ -340,9 +336,8 @@ empaquetado contiene `fetch`, `XMLHttpRequest`, `WebSocket`, `eval`, `new Functi
   disco.
 - **Actualizaciones seguras del DOM.** El código nunca usa `innerHTML`; el texto entra con
   `textContent`.
-- **Pruebas de protección.** `tests/manifest.test.ts` falla si se añade un permiso sin la
-  justificación correspondiente en `docs/chrome-web-store.md`, o si el manifest obtiene acceso a
-  sitios o una política más débil.
+- **Pruebas del manifiesto.** `tests/manifest.test.ts` comprueba los permisos, el acceso a sitios y la política de seguridad de contenido.
+  La comprobación de las justificaciones de cada permiso solo se ejecuta si existe `docs/chrome-web-store.md`.
 - **Dependencias.** `npm audit` se ejecuta en CI. La extensión no incluye dependencias de runtime: todo lo
   que se empaqueta es código de este repositorio, salvo listas de palabras usadas como datos (consulta
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
