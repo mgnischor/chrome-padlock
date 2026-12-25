@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: tests/messages.test.ts
     Description: Unit tests for the validation of runtime messages between extension contexts.
