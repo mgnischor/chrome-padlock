@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: src/popup/popup.ts
     Description: Popup user interface for the Padlock Chrome extension.
@@ -316,9 +316,14 @@ function regenerate(): void {
 /** Persists the settings shortly after the last change. */
 function scheduleSave(): void {
     window.clearTimeout(saveTimer);
-    saveTimer = window.setTimeout(() => {
-        saveSettings(settings).catch(() => setStatus(t("statusSaveFailed"), true));
-    }, SAVE_DEBOUNCE_MS);
+    saveTimer = window.setTimeout(flushSave, SAVE_DEBOUNCE_MS);
+}
+
+function flushSave(): void {
+    if (saveTimer === undefined) return;
+    window.clearTimeout(saveTimer);
+    saveTimer = undefined;
+    saveSettings(settings).catch(() => setStatus(t("statusSaveFailed"), true));
 }
 
 /** Applies the theme setting: the stylesheet reads it from the root element. */
@@ -442,6 +447,7 @@ async function onKeepHistoryChanged(): Promise<void> {
     settings = sanitizeSettings({ ...settings, keepHistory: ui.keepHistory.checked });
     ui.historyOpen.hidden = !settings.keepHistory;
     scheduleSave();
+    flushSave();
     if (settings.keepHistory) {
         recordCurrent();
     } else {
@@ -712,6 +718,7 @@ async function onResetSettings(): Promise<void> {
     refreshLanguage();
     regenerate();
     scheduleSave();
+    flushSave();
     if (hadHistory) {
         await historyQueue;
         await clearHistory();
@@ -785,6 +792,10 @@ async function onClipboardClearChanged(): Promise<void> {
 
 /** Attaches every event listener of the popup. */
 function bindEvents(): void {
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) flushSave();
+    });
+    window.addEventListener("pagehide", flushSave);
     ui.lengthRange.addEventListener("input", () => onOptionsChanged("range"));
     ui.lengthNumber.addEventListener("input", () => {
         if (ui.lengthNumber.value !== "") onOptionsChanged("number");
