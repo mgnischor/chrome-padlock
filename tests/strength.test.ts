@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: tests/strength.test.ts
     Description: Unit tests for the password strength estimate and the crack-time calculation.
@@ -47,17 +47,23 @@ describe("analyzePassword", () => {
         expect(analyzePassword("")).toMatchObject({ length: 0, entropyBits: 0, warnings: ["short"] });
     });
 
-    it.each(["password", "123456", "qwerty", "letmein", "iloveyou", "admin"])("rates the common password %s as trivial", (password) => {
-        const result = analyzePassword(password);
-        expect(result.entropyBits).toBeLessThan(15);
-        expect(result.warnings).toContain("common");
-    });
+    it.each(["password", "123456", "qwerty", "letmein", "iloveyou", "admin"])(
+        "rates the common password %s as trivial",
+        (password) => {
+            const result = analyzePassword(password);
+            expect(result.entropyBits).toBeLessThan(15);
+            expect(result.warnings).toContain("common");
+        }
+    );
 
-    it.each(["P@ssw0rd", "Passw0rd", "PASSWORD", "p4ssw0rd", "Qwerty123"])("sees through capitals and look-alike characters in %s", (password) => {
-        const result = analyzePassword(password);
-        expect(result.entropyBits).toBeLessThan(25);
-        expect(result.warnings).toContain("common");
-    });
+    it.each(["P@ssw0rd", "Passw0rd", "PASSWORD", "p4ssw0rd", "Qwerty123"])(
+        "sees through capitals and look-alike characters in %s",
+        (password) => {
+            const result = analyzePassword(password);
+            expect(result.entropyBits).toBeLessThan(25);
+            expect(result.warnings).toContain("common");
+        }
+    );
 
     it("flags a common word followed by a year as both common and a pattern", () => {
         const result = analyzePassword("welcome1985");
