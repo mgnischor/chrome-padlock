@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: tests/passphrase.test.ts
     Description: Unit tests for passphrase generation, its options and the word list.
@@ -159,7 +159,9 @@ describe("generatePassphrase", () => {
         expect(generatePassphrase(options({ words: 3, separator: " " }), sequence(2, 2, 0), LIST)).toBe(
             "gamma gamma alpha"
         );
-        expect(generatePassphrase(options({ words: 3, separator: "" }), sequence(0, 1, 2), LIST)).toBe("alphabetagamma");
+        expect(generatePassphrase(options({ words: 3, separator: "" }), sequence(0, 1, 2), LIST)).toBe(
+            "alphabetagamma"
+        );
     });
 
     it("starts every word with a capital letter when asked to", () => {
