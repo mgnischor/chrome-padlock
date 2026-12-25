@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: src/core/strength.ts
     Description: Entropy estimate and crack-time estimate for any password, used by the strength test screen.
@@ -84,7 +84,7 @@ const LEET: Readonly<Record<string, string>> = {
     "1": "i",
     "!": "i",
     "0": "o",
-    "$": "s",
+    $: "s",
     "5": "s",
     "7": "t",
     "+": "t",
@@ -130,11 +130,10 @@ function poolSizeOf(characters: readonly string[]): number {
     }
     return (
         (lower ? POOL_LOWERCASE : 0) +
-        (upper ? POOL_UPPERCASE : 0) +
-        (digit ? POOL_DIGITS : 0) +
-        (symbol ? POOL_SYMBOLS : 0) +
-        (other ? POOL_OTHER : 0) ||
-        1
+            (upper ? POOL_UPPERCASE : 0) +
+            (digit ? POOL_DIGITS : 0) +
+            (symbol ? POOL_SYMBOLS : 0) +
+            (other ? POOL_OTHER : 0) || 1
     );
 }
 
@@ -274,7 +273,11 @@ export function analyzePassword(password: string): PasswordAnalysis {
         choice[end] = { from: end - 1, kind: "random" };
 
         // A separator right after a word (or a digit that follows one) is one of a few usual ones, not any character.
-        if (end >= 2 && SEPARATORS.has(characters[end - 1]!) && endsPhraseWord(choice[end - 1]!, characters[end - 2]!)) {
+        if (
+            end >= 2 &&
+            SEPARATORS.has(characters[end - 1]!) &&
+            endsPhraseWord(choice[end - 1]!, characters[end - 2]!)
+        ) {
             const total = best[end - 1]! + SEPARATOR_BITS;
             if (total < best[end]!) {
                 best[end] = total;
