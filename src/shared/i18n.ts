@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: src/shared/i18n.ts
     Description: Translation lookup with a user-selectable language, for the popup and the service worker.
@@ -100,7 +100,8 @@ export function textDirection(): TextDirection {
  * @returns The final text.
  */
 export function formatMessage(entry: MessageEntry, substitutions?: Substitutions): string {
-    const values = substitutions === undefined ? [] : typeof substitutions === "string" ? [substitutions] : substitutions;
+    const values =
+        substitutions === undefined ? [] : typeof substitutions === "string" ? [substitutions] : substitutions;
     const placeholders = new Map(
         Object.entries(entry.placeholders ?? {}).map(([name, placeholder]) => [name.toLowerCase(), placeholder.content])
     );
@@ -110,7 +111,8 @@ export function formatMessage(entry: MessageEntry, substitutions?: Substitutions
      * @param text - Text that may contain positional markers.
      * @returns The text with every marker filled, or emptied when no value was given for it.
      */
-    const fillValues = (text: string): string => text.replace(/\$(\d)/g, (_, digit: string) => values[Number(digit) - 1] ?? "");
+    const fillValues = (text: string): string =>
+        text.replace(/\$(\d)/g, (_, digit: string) => values[Number(digit) - 1] ?? "");
 
     return entry.message.replace(
         /\$(\$)|\$(\d)|\$([A-Za-z0-9_@]+)\$/g,
