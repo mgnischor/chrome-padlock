@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: scripts/crc32.mjs
     Description: CRC-32 checksum shared by the PNG icon generator and the zip packager.
