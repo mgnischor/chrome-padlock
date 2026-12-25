@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: tests/random.test.ts
     Description: Unit tests for the secure random number primitives.
@@ -28,61 +28,61 @@ import { secureRandomChar, secureRandomInt, type RandomFill } from "../src/core/
  * @returns A source usable in place of the CSPRNG.
  */
 function sequence(...values: number[]): RandomFill {
-  let index = 0;
-  return (buffer) => {
-    buffer[0] = values[index++ % values.length]!;
-    return buffer;
-  };
+    let index = 0;
+    return (buffer) => {
+        buffer[0] = values[index++ % values.length]!;
+        return buffer;
+    };
 }
 
 describe("secureRandomInt", () => {
-  it("rejects invalid bounds", () => {
-    expect(() => secureRandomInt(0)).toThrow(RangeError);
-    expect(() => secureRandomInt(-1)).toThrow(RangeError);
-    expect(() => secureRandomInt(1.5)).toThrow(RangeError);
-    expect(() => secureRandomInt(2 ** 32 + 1)).toThrow(RangeError);
-  });
+    it("rejects invalid bounds", () => {
+        expect(() => secureRandomInt(0)).toThrow(RangeError);
+        expect(() => secureRandomInt(-1)).toThrow(RangeError);
+        expect(() => secureRandomInt(1.5)).toThrow(RangeError);
+        expect(() => secureRandomInt(2 ** 32 + 1)).toThrow(RangeError);
+    });
 
-  it("returns 0 without consuming randomness when max is 1", () => {
-    const fill: RandomFill = () => {
-      throw new Error("should not be called");
-    };
-    expect(secureRandomInt(1, fill)).toBe(0);
-  });
+    it("returns 0 without consuming randomness when max is 1", () => {
+        const fill: RandomFill = () => {
+            throw new Error("should not be called");
+        };
+        expect(secureRandomInt(1, fill)).toBe(0);
+    });
 
-  it("rejects values from the biased tail instead of wrapping them", () => {
-    // max = 3 -> limit = 2^32 - (2^32 % 3) = 2^32 - 1, so only 0xFFFFFFFF is rejected.
-    const fill = sequence(0xffffffff, 7);
-    expect(secureRandomInt(3, fill)).toBe(7 % 3);
-  });
+    it("rejects values from the biased tail instead of wrapping them", () => {
+        // max = 3 -> limit = 2^32 - (2^32 % 3) = 2^32 - 1, so only 0xFFFFFFFF is rejected.
+        const fill = sequence(0xffffffff, 7);
+        expect(secureRandomInt(3, fill)).toBe(7 % 3);
+    });
 
-  it("maps accepted values with modulo", () => {
-    expect(secureRandomInt(10, sequence(1234))).toBe(4);
-  });
+    it("maps accepted values with modulo", () => {
+        expect(secureRandomInt(10, sequence(1234))).toBe(4);
+    });
 
-  it("stays within range and is roughly uniform with the real CSPRNG", () => {
-    const max = 7;
-    const draws = 70_000;
-    const counts = new Array<number>(max).fill(0);
-    for (let i = 0; i < draws; i++) {
-      const value = secureRandomInt(max);
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThan(max);
-      counts[value]!++;
-    }
-    // Chi-square with 6 degrees of freedom; 22.46 is the 0.1% critical value.
-    const expected = draws / max;
-    const chi2 = counts.reduce((sum, observed) => sum + (observed - expected) ** 2 / expected, 0);
-    expect(chi2).toBeLessThan(22.46);
-  });
+    it("stays within range and is roughly uniform with the real CSPRNG", () => {
+        const max = 7;
+        const draws = 70_000;
+        const counts = new Array<number>(max).fill(0);
+        for (let i = 0; i < draws; i++) {
+            const value = secureRandomInt(max);
+            expect(value).toBeGreaterThanOrEqual(0);
+            expect(value).toBeLessThan(max);
+            counts[value]!++;
+        }
+        // Chi-square with 6 degrees of freedom; 22.46 is the 0.1% critical value.
+        const expected = draws / max;
+        const chi2 = counts.reduce((sum, observed) => sum + (observed - expected) ** 2 / expected, 0);
+        expect(chi2).toBeLessThan(22.46);
+    });
 });
 
 describe("secureRandomChar", () => {
-  it("picks characters from the alphabet", () => {
-    expect(secureRandomChar("abc", sequence(4))).toBe("b");
-  });
+    it("picks characters from the alphabet", () => {
+        expect(secureRandomChar("abc", sequence(4))).toBe("b");
+    });
 
-  it("rejects an empty alphabet", () => {
-    expect(() => secureRandomChar("")).toThrow(RangeError);
-  });
+    it("rejects an empty alphabet", () => {
+        expect(() => secureRandomChar("")).toThrow(RangeError);
+    });
 });
