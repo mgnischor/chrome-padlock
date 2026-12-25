@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: src/shared/history.ts
     Description: Opt-in, memory-only history of the most recently generated passwords.
@@ -76,12 +76,17 @@ export function sanitizeHistory(raw: unknown): HistoryEntry[] {
             candidate.password.length > 0 &&
             candidate.password.length <= MAX_LENGTH &&
             typeof candidate.createdAt === "number" &&
-            Number.isFinite(candidate.createdAt)
+            Number.isFinite(new Date(candidate.createdAt).getTime())
         ) {
             entries.push({ password: candidate.password, createdAt: candidate.createdAt });
         }
     }
     return entries.slice(0, HISTORY_LIMIT);
+}
+
+async function readHistory(): Promise<HistoryEntry[]> {
+    const stored = await storageArea().get(STORAGE_KEY);
+    return sanitizeHistory(stored[STORAGE_KEY]);
 }
 
 /**
@@ -91,8 +96,7 @@ export function sanitizeHistory(raw: unknown): HistoryEntry[] {
  */
 export async function loadHistory(): Promise<HistoryEntry[]> {
     try {
-        const stored = await storageArea().get(STORAGE_KEY);
-        return sanitizeHistory(stored[STORAGE_KEY]);
+        return await readHistory();
     } catch {
         return [];
     }
@@ -104,7 +108,8 @@ export async function loadHistory(): Promise<HistoryEntry[]> {
  * @param password - Password to record.
  */
 export async function recordPassword(password: string): Promise<void> {
-    const entries = await loadHistory();
+    // A failed read must never be treated as an empty history during a write.
+    const entries = await readHistory();
     await storageArea().set({ [STORAGE_KEY]: pushEntry(entries, password, Date.now()) });
 }
 
