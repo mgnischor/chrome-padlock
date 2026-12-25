@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: tests/secret.test.ts
     Description: Unit tests for choosing between password and passphrase generation.
@@ -75,7 +75,9 @@ describe("secretEntropyBits", () => {
     });
 
     it("is 0 when the active mode cannot produce a result", () => {
-        expect(secretEntropyBits(settings({ lowercase: false, uppercase: false, digits: false, symbols: false }))).toBe(0);
+        expect(secretEntropyBits(settings({ lowercase: false, uppercase: false, digits: false, symbols: false }))).toBe(
+            0
+        );
         const badWords = { ...DEFAULT_SETTINGS.passphrase, words: 99 };
         expect(secretEntropyBits(settings({ mode: "passphrase", passphrase: badWords }))).toBe(0);
     });
