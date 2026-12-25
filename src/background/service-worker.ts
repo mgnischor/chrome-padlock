@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: src/background/service-worker.ts
     Description: Background service worker for the Padlock Chrome extension.
@@ -136,13 +136,15 @@ async function insertSecret(tabId: number, frameId?: number): Promise<void> {
         }
         const settings = await loadSettings();
         const password = generateSecret(settings);
-        if (settings.keepHistory) await recordPassword(password);
         const [result] = await chrome.scripting.executeScript({
             target: { tabId, frameIds: [target] },
             func: insertIntoFocusedField,
             args: [password],
         });
         flashBadge(tabId, result?.result ? "OK" : "!");
+        if (result?.result && settings.keepHistory) {
+            await recordPassword(password).catch(() => undefined);
+        }
     } catch {
         // Restricted pages (chrome://, the Web Store, ...) cannot be scripted.
         flashBadge(tabId, "!");
