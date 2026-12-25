@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: src/shared/catalog.ts
     Description: Every translation of the extension, bundled so the language can be switched at runtime.
