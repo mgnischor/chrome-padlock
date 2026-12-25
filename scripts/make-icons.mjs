@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: scripts/make-icons.mjs
     Description: Dependency-free generator for the extension's PNG icons.
