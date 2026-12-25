@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: scripts/manifest-locales.mjs
     Description: Which translations Chrome itself reads: the manifest strings, in the languages Chrome supports.
@@ -27,7 +27,14 @@
  */
 
 /** Messages the manifest refers to with `__MSG_<key>__`. */
-export const MANIFEST_KEYS = ["extName", "extShortName", "extDescription", "actionTitle", "commandOpen", "commandInsert"];
+export const MANIFEST_KEYS = [
+    "extName",
+    "extShortName",
+    "extDescription",
+    "actionTitle",
+    "commandOpen",
+    "commandInsert",
+];
 
 /**
  * Languages with a `_locales` folder in the package: those in Chrome's list of supported
