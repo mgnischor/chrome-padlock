@@ -29,8 +29,7 @@ entirely on your device.
 - **Password history** (optional, off by default) – when enabled in the popup, a _History_ button
   shows the last 50 generated passwords, newest first, each with a timestamp and a copy button.
   See [History](#history) for what is recorded and where it lives.
-- **Roomy popup** that uses the full 640 × 400 px an extension popup can have: the password and its
-  strength on the left, all options on the right, with no scrolling in the generator view.
+- **Popup (640 × 400 px)** with the password and its strength on the left and generator options on the right.
 - **Localized in 30 languages**, the most spoken native languages plus Polish: English, Chinese
   (Simplified and Traditional), Spanish, Hindi, Bengali, Portuguese (Brazil), Russian, Japanese,
   Punjabi, Marathi, Telugu, Turkish, Korean, French, German, Vietnamese, Tamil, Urdu, Javanese,
@@ -57,15 +56,17 @@ entirely on your device.
 
 ## Install (from source)
 
-Requires Node.js 20.12 or newer.
+Requires Chrome 116 or later. Use Node.js 24 with npm to build the extension. CI tests Node.js 22 and 24.
 
 ```bash
-npm install
+npm ci
 npm run build
 ```
 
 Then open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the
 `dist/` folder.
+
+After rebuilding, reload Padlock in `chrome://extensions`. If a shortcut does not work, check its assignment in `chrome://extensions/shortcuts`.
 
 ## Development
 
@@ -168,15 +169,13 @@ Off by default. Enable it with _Keep a history of the last 50 passwords_ in the 
 
 - **What is recorded:** the password shown when the popup opens, after _Regenerate_, and after an
   option is changed. While a slider is dragged or the exclusion field is typed in, only the final
-  password is recorded, not every intermediate one. Passwords inserted through the right-click menu
-  are recorded too. Consecutive duplicates are ignored, and only the newest 50 are kept.
+  password is recorded. The context menu and keyboard shortcut add an entry only after a successful
+  insertion. Consecutive duplicates are ignored. Only the latest 50 entries are kept.
 - **Where it lives:** `chrome.storage.session`, i.e. browser memory only. It is never written to
   disk and is erased when Chrome closes. The passwords are stored **unencrypted** while Chrome runs,
   so anyone who can inspect the extension while your browser session is open could read them.
 - **Removal:** _Clear history_ deletes every entry, and turning the option off deletes the history.
-- **Persistence:** to keep the history across browser restarts, change `storageArea` in
-  `src/shared/history.ts` to `chrome.storage.local`. That writes plain-text passwords to your
-  profile on disk, which is why it is not the default.
+- Save passwords you need after this session in a password manager before closing Chrome.
 
 ### Privacy
 
@@ -279,7 +278,7 @@ the defaults instead of breaking the popup.
 
 ### Code documentation
 
-Every function is documented with [TSDoc](https://tsdoc.org): a one-line summary, then
+Document functions with [TSDoc](https://tsdoc.org): a one-line summary, then
 `@param name - description`, `@returns` and `@throws` where they apply. Types are not repeated in the
 tags because TypeScript already provides them.
 
@@ -295,7 +294,7 @@ minification, so that errors point at readable code.
 | `popup.html`, `offscreen.html` | `scripts/minify.mjs`: comments removed and whitespace collapsed; quoted attributes and `<script>`/`<textarea>` contents are untouched |
 | `manifest.json`                | Compact JSON, with the version taken from `package.json`                                                                              |
 | `src/locales/*.json`           | Bundled into the JavaScript without the translator-only `description` and `example` notes, as UTF-8 rather than `\u` escapes         |
-| `_locales/*/messages.json`     | Generated: only the five manifest messages, compact JSON, for the 26 languages Chrome supports                                        |
+| `_locales/*/messages.json`     | Generated: only the six manifest messages, compact JSON, for the 26 languages Chrome supports                                        |
 | Icons                          | Copied as they are                                                                                                                    |
 
 `npm run package` then verifies the build and writes the Web Store upload to
@@ -310,14 +309,14 @@ if an HTML page has an inline script, or if the bundled JavaScript contains `fet
   (`connect-src 'none'`), plugins, base-URL changes and form posts, and allows only scripts packaged
   with the extension. The package check above rejects network and `eval` code.
 - **No site access.** The manifest declares no host permissions, content scripts or web-accessible
-  resources. `activeTab` gives access to one tab only after the user clicks the context menu item.
+  resources. Padlock uses `activeTab` to insert a password via the context menu or keyboard shortcut.
 - **Strict message handling.** The service worker accepts runtime messages only from this extension,
   and validates their shape, hash format and delay against the values the UI offers.
 - **Memory-only secrets.** The history and the clipboard hash live in `chrome.storage.session`, limited
   to trusted extension contexts and never written to disk.
 - **Safe DOM updates.** The code never uses `innerHTML`; text goes in with `textContent`.
-- **Guard tests.** `tests/manifest.test.ts` fails if a permission is added without a matching
-  justification in `docs/chrome-web-store.md`, or if the manifest gains host access or a weaker policy.
+- **Manifest tests.** `tests/manifest.test.ts` checks permissions, host access and the content security policy.
+  The separate check for written permission justifications runs only when `docs/chrome-web-store.md` exists.
 - **Dependencies.** `npm audit` runs in CI. The extension ships no runtime dependencies: everything
   bundled into the package is this repository's own code, apart from word lists used as data (see
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
