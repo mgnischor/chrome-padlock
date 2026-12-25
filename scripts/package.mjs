@@ -1,6 +1,6 @@
 /*
     Padlock Chrome Extension
-    Copyright (C) 2026 Miguel Nischor
+    Copyright (C) 2026-2027 Miguel Nischor
 
     File: scripts/package.mjs
     Description: Packaging script that builds, verifies and zips the extension for the Chrome Web Store.
@@ -82,7 +82,8 @@ async function verify(files, version) {
     const fileSet = new Set(files);
 
     const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
-    if (manifest.version !== version) problems.push(`manifest version ${manifest.version} != package version ${version}`);
+    if (manifest.version !== version)
+        problems.push(`manifest version ${manifest.version} != package version ${version}`);
     for (const file of manifestFiles(manifest)) {
         if (!fileSet.has(file)) problems.push(`manifest references a missing file: ${file}`);
     }
@@ -99,7 +100,8 @@ async function verify(files, version) {
 
     for (const file of files) {
         const locale = file.match(/^_locales\/([^/]+)\//)?.[1];
-        if (locale && !MANIFEST_LOCALES.includes(locale)) problems.push(`locale folder Chrome does not support: ${locale}`);
+        if (locale && !MANIFEST_LOCALES.includes(locale))
+            problems.push(`locale folder Chrome does not support: ${locale}`);
         if (FORBIDDEN_FILES.test(file)) problems.push(`development file in the package: ${file}`);
         if (file.endsWith(".html")) {
             const html = await readFile(path.join(dist, file), "utf8");
